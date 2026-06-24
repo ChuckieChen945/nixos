@@ -54,6 +54,9 @@
     description = "Chuckie";
     extraGroups = [ "networkmanager" "wheel" ];
     packages = with pkgs; [];
+    openssh.authorizedKeys.keys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKjhVxNkriCQ00cKfmOcsIfjGCpnAX2ebklhBD7uGsjN chuckie_chen@outlook.com"
+    ];
   };
 
   # Allow unfree packages
@@ -76,8 +79,17 @@
 
   # List services that you want to enable:
 
+  # TODO: 配置 nixos 共享根目录下的所有文件。windows 通过 tailscale 的内网地址可以访问到所有文件
+
+  # tailscale
+  services.tailscale = {
+    enable = true;
+    authKeyFile = "/var/lib/sops-nix/secrets/tailscale_key";
+    useRoutingFeatures = "both";
+  };
+
   # Enable the OpenSSH daemon.
-  # services.openssh.enable = true;
+  services.openssh.enable = true;
 
   # Open ports in the firewall.
   # networking.firewall.allowedTCPPorts = [ ... ];
