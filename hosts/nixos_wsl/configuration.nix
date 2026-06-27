@@ -4,7 +4,7 @@
 # nix-shell -p git --option substituters "https://mirrors.ustc.edu.cn/nix-channels/store https://cache.nixos.org"
 # systemctl --user daemon-reload
 # systemctl --user restart dbus.service
-# sudo nixos-rebuild switch --flake path:/mnt/d/01_chezmoi/Windows/System32/drivers/etc/nixos --impure --option substituters "https://mirrors.tuna.tsinghua.edu.cn/nix-channels/store"
+# sudo nixos-rebuild switch --flake 'path:/mnt/d/01_chezmoi/Windows/System32/drivers/etc/nixos#nixos-wsl' --impure --option substituters "https://mirrors.tuna.tsinghua.edu.cn/nix-channels/store"
 
 # Edit this configuration file to define what should be installed on
 # your system. Help is available in the configuration.nix(5) man page, on
@@ -27,7 +27,6 @@
     # include NixOS-WSL modules
     inputs.nixos-wsl.nixosModules.default
   ];
-  home-manager.users.Chuckie = import ./home.nix;
 
   wsl = {
     enable = true;
@@ -46,24 +45,7 @@
 
   networking.hostName = "nixos-wsl";
 
-  nix.settings = {
-    # 优先使用国内镜像源
-    substituters = [
-      #   "https://mirrors.tuna.tsinghua.edu.cn/nix-channels/store" # 清华大学镜像源
-      #   "https://mirror.sjtu.edu.cn/nix-channels/store" # 上海交通大学镜像源
-      #   "https://mirrors.ustc.edu.cn/nix-channels/store" # 中国科学技术大学镜像源
-      "https://cache.nixos.org" # 保留官方作为备份
-    ];
-
-    trusted-public-keys = [
-      "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
-    ];
-
-    experimental-features = [
-      "nix-command"
-      "flakes"
-    ];
-  };
+  services.openssh.enable = true;
 
   # 设置 nix-daemon 使用代理
   #   systemd.services.nix-daemon.environment = {
@@ -124,7 +106,6 @@
   ######################################################################################
   # VS Code Server 配置项
   ######################################################################################
-  # 启用 nix-ld
   programs = {
 
     # 确保 zsh 被启用
@@ -147,16 +128,6 @@
         source ${pkgs.zsh-vi-mode}/share/zsh-vi-mode/zsh-vi-mode.plugin.zsh
       '';
     };
-    starship.enable = true;
-    zoxide.enable = true;
-    nix-ld = {
-      enable = true;
-      # 为了让 VS Code Server 运行，需要添加一些基础库依赖
-      libraries = with pkgs; [
-        stdenv.cc.cc
-        zlib
-      ];
-    };
   };
 
   ######################################################################################
@@ -165,7 +136,6 @@
   virtualisation.docker = {
     enable = true;
 
-    # 正确的配置路径是 daemon.settings
     daemon.settings = {
 
       registry-mirrors = [
@@ -199,16 +169,6 @@
       "docker"
     ];
     shell = pkgs.zsh;
-  };
-  networking = {
-    nftables.enable = true;
-    firewall.enable = false;
-    getaddrinfo = {
-      enable = true;
-      precedence = {
-        "::ffff:0:0/96" = 100;
-      };
-    };
   };
 }
 #  TODO: 处理： \\wsl.localhost\nixos\home\nixos\.vscode-server\extensions 相关

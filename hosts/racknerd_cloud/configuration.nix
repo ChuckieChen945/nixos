@@ -4,6 +4,7 @@
 # curl -O https://raw.githubusercontent.com/bin456789/reinstall/main/reinstall.sh && bash reinstall.sh nixos --username 'Chuckie' --ssh-key "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKjhVxNkriCQ00cKfmOcsIfjGCpnAX2ebklhBD7uGsjN chuckie_chen@outlook.com" --ssh-port '3456'
 # reboot
 # ssh -v -p 3456 Chuckie@173.254.237.182
+# nixos-rebuild switch --flake 'path:./nixos#racknerd-cloud' --impure
 
 # Edit this configuration file to define what should be installed on
 # your system. Help is available in the configuration.nix(5) man page, on

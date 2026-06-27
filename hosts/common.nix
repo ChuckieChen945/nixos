@@ -39,24 +39,41 @@
     LC_TIME = "zh_CN.UTF-8";
   };
 
-  services.xserver.xkb = {
-    layout = "us";
-    variant = "";
+  networking = {
+    networkmanager.enable = true;
+    nftables.enable = true;
+    firewall.enable = false;
+    getaddrinfo = {
+      enable = true;
+      precedence = {
+        "::ffff:0:0/96" = 100;
+      };
+    };
   };
-
-  networking.networkmanager.enable = true;
   services.openssh.enable = true;
 
-  programs.zsh.enable = true;
-  programs.starship.enable = true;
-  programs.zoxide.enable = true;
+  programs = {
+
+    zsh.enable = true;
+    starship.enable = true;
+    zoxide.enable = true;
+
+    # 启用 nix-ld
+    nix-ld = {
+      enable = true;
+      # 为了让 VS Code Server 运行，需要添加一些基础库依赖
+      libraries = with pkgs; [
+        stdenv.cc.cc
+        zlib
+      ];
+    };
+  };
 
   environment.systemPackages = with pkgs; [
     git
     neovim
     curl
     wget
-    htop
     zsh
   ];
 }
